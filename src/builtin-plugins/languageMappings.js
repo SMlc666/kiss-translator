@@ -23,6 +23,7 @@ import {
   OPT_TRANS_VOLCENGINE,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_TRANS_OPENAI,
   OPT_TRANS_GEMINI,
   OPT_TRANS_GEMINI_2,
@@ -62,6 +63,10 @@ export const OPT_LANGS_TO_SPEC = {
     ["zh-CN", "zh"],
     ["zh-TW", "zh"],
     ["nb", "no"],
+  ]),
+  [OPT_TRANS_CHATGPTTRANSLATE]: new Map([
+    ...OPT_LANGS_SPEC_DEFAULT,
+    ["auto", "detect"],
   ]),
   [OPT_TRANS_MICROSOFT]: new Map([
     ...OPT_LANGS_SPEC_DEFAULT,
@@ -190,6 +195,9 @@ export const OPT_LANGS_FROM_SPEC = {
     ["zh-TW", "ZH"],
   ]),
 };
+
+export const mapChatGPTLanguageCode = (code) =>
+  OPT_LANGS_TO_SPEC[OPT_TRANS_CHATGPTTRANSLATE].get(code) ?? code;
 
 const specToCode = (m) =>
   new Map(

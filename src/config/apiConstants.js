@@ -70,6 +70,11 @@ export const OPT_TRANS_TENCENT = "Tencent"; // 腾讯翻译君 API
 export const OPT_TRANS_VOLCENGINE = "Volcengine"; // 火山翻译 API
 export const OPT_TRANS_YANDEX = "Yandex"; // Yandex Cloud Translate API
 export const OPT_TRANS_YANDEXFREE = "YandexFree"; // Yandex 免费网页翻译接口
+export const OPT_TRANS_CHATGPTTRANSLATE = "ChatGPTTranslate"; // ChatGPT Translate 免费网页翻译接口（仅油猴脚本）
+export const isTranslationServiceAvailableForClient = (
+  apiType,
+  client = process.env.REACT_APP_CLIENT
+) => apiType !== OPT_TRANS_CHATGPTTRANSLATE || client === "userscript";
 export const OPT_TRANS_OPENAI = "OpenAI"; // OpenAI 官方大模型 API 翻译
 export const OPT_TRANS_GEMINI = "Gemini"; // 谷歌 Gemini API 翻译 (原版接口形式)
 export const OPT_TRANS_GEMINI_2 = "Gemini2"; // 谷歌 Gemini API 翻译 (OpenAI 兼容接口形式)
@@ -106,6 +111,7 @@ export const OPT_ALL_TRANS_TYPES = [
   OPT_TRANS_VOLCENGINE,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_TRANS_DEEPL,
   OPT_TRANS_DEEPLFREE,
   OPT_TRANS_DEEPLX,
@@ -144,6 +150,7 @@ export const API_SPE_TYPES = {
     OPT_TRANS_TENCENT,
     OPT_TRANS_VOLCENGINE,
     OPT_TRANS_YANDEXFREE,
+    OPT_TRANS_CHATGPTTRANSLATE,
     OPT_TRANS_QWENMT,
   ]),
   // 大语言模型 AI 翻译引擎
@@ -266,6 +273,7 @@ export const API_SPE_TYPES = {
     OPT_TRANS_REQUESTY,
     OPT_TRANS_EPHONEAI,
     OPT_TRANS_APIMART,
+    OPT_TRANS_CHATGPTTRANSLATE,
   ]),
   // 官方推荐/赞助商的翻译服务
   sponsors: new Set([OPT_TRANS_EPHONEAI, OPT_TRANS_APIMART]),
@@ -280,6 +288,7 @@ export const API_SPE_TYPES = {
     OPT_TRANS_DEEPLFREE,
     OPT_TRANS_DEEPLX,
     OPT_TRANS_OPENAI,
+    OPT_TRANS_CHATGPTTRANSLATE,
     OPT_TRANS_OLLAMA,
     OPT_TRANS_OPENROUTER,
   ]),
