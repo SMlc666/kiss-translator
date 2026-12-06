@@ -98,6 +98,7 @@ export const NATIVE_PRESET_OVERRIDES = {
   [OPT_TRANS_CHATGPTTRANSLATE]: {
     useBatchFetch: false,
     useStream: true,
+    streamRenderMode: "realtime",
     batchLength: 7500,
   },
   [OPT_TRANS_MICROSOFT]: {

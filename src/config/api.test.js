@@ -107,6 +107,7 @@ test("configures ChatGPT Translate as a userscript-only, single-text stream serv
     apiName: "ChatGPT Translate (Free)",
     useBatchFetch: false,
     useStream: true,
+    streamRenderMode: "realtime",
     batchLength: 7500,
   });
   expect(API_SPE_TYPES.machine.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(true);
