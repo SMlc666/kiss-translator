@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-10-20",
-  "presetCount": 35,
-  "sha256": "0a00f7e992c8e6d3fbedd9b50d5de35ce0f171d51debeff4cc6bb7935b944edd",
-  "purpose": "Compiled defaults after removing unreleased root capability tags; main-branch settings and language mappings remain protected.",
-  "languageMappingsSha256": "836c77816a25bdf47bfc6593b74f99ccc89e3d42341847972a87a45b1e52b485"
+  "capturedAt": "2026-12-07",
+  "presetCount": 36,
+  "sha256": "be39b33ad5d4394a965ecba0403830e68a1de3e52d72912946a235855139056f",
+  "purpose": "Compiled defaults after adding ChatGPT Translate; unrelated settings and language mappings remain protected.",
+  "languageMappingsSha256": "7687cf42ccb8c1e56563b692ef120f87136dcc192d26b334bcf2c74f12abd6d5"
 }

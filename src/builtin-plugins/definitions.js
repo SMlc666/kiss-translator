@@ -142,6 +142,12 @@ const contracts = {
     stream: false,
     usesMessages: false,
   },
+  ChatGPTTranslate: {
+    names: ["translate"],
+    batch: false,
+    stream: true,
+    usesMessages: false,
+  },
   DeepL: {
     names: ["translate"],
     batch: true,

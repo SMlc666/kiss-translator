@@ -32,6 +32,7 @@ import {
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_LOCALAI,
   OPT_TRANS_QWENMT,
+  OPT_TRANS_CHATGPTTRANSLATE,
   URL_CACHE_SUBTITLE,
   URL_CACHE_CONTEXT,
   OPT_LANGS_TO_CODE,
@@ -44,6 +45,7 @@ import {
   defaultContextSummaryPrompt,
   resolveEmptyApiPrompts,
   resolveSummaryPrompt,
+  mapChatGPTLanguageCode,
 } from "../config";
 import { getSetting } from "../libs/storage";
 import { logger } from "../libs/log";
@@ -718,8 +720,16 @@ const executeApiTranslate = async ({
   const { apiType, apiSlug } = apiSetting;
   const langMap = OPT_LANGS_TO_SPEC[apiType] || OPT_LANGS_SPEC_DEFAULT;
   const fromMap = OPT_LANGS_FROM_SPEC[apiType] || langMap;
-  const from = fromMap.get(fromLang);
-  const to = langMap.get(toLang);
+  const from =
+    fromMap.get(fromLang) ??
+    (apiType === OPT_TRANS_CHATGPTTRANSLATE
+      ? mapChatGPTLanguageCode(fromLang)
+      : undefined);
+  const to =
+    langMap.get(toLang) ??
+    (apiType === OPT_TRANS_CHATGPTTRANSLATE
+      ? mapChatGPTLanguageCode(toLang)
+      : undefined);
   if (!to) {
     throw new Error(`The target lang: ${toLang} not support`);
   }

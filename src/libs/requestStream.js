@@ -56,6 +56,17 @@ async function* fetchStreamGM(
     asyncQueue.error(error);
   };
 
+  const getHttpStatusError = (event = {}) => {
+    const status = Number(event.status);
+    if (!status || (status >= 200 && status < 300)) return null;
+    const error = new Error(
+      `HTTP error! status: ${status}${event.statusText ? ` ${event.statusText}` : ""}`
+    );
+    error.status = status;
+    error.statusText = event.statusText || "";
+    return error;
+  };
+
   const isXrayTypedArrayError = (error) =>
     String(error?.message || error).includes(
       "Accessing TypedArray data over Xrays"
@@ -149,7 +160,13 @@ async function* fetchStreamGM(
     anonymous: true,
     timeout,
     responseType: "stream",
-    onloadstart: async ({ response } = {}) => {
+    onloadstart: async (event = {}) => {
+      const httpError = getHttpStatusError(event);
+      if (httpError) {
+        fail(httpError);
+        return;
+      }
+      const { response } = event;
       if (!response?.getReader) {
         return;
       }
@@ -186,9 +203,21 @@ async function* fetchStreamGM(
       }
       finish();
     },
-    onprogress: (event) => pushResponseTextDelta(event),
+    onprogress: (event) => {
+      const httpError = getHttpStatusError(event);
+      if (httpError) {
+        fail(httpError);
+        return;
+      }
+      pushResponseTextDelta(event);
+    },
     onload: (event) => {
       if (readerStarted || settled) return;
+      const httpError = getHttpStatusError(event);
+      if (httpError) {
+        fail(httpError);
+        return;
+      }
 
       pushResponseTextDelta(event, true);
       if (!pushedChunk) {
@@ -253,7 +282,10 @@ export async function* fetchStreamNative(input, init = {}, opts = {}) {
 
     if (!response.ok) {
       await diagnostic.errorBody(response);
-      throw new Error(`HTTP error! status: ${response.status}`);
+      const error = new Error(`HTTP error! status: ${response.status}`);
+      error.status = response.status;
+      error.statusText = response.statusText;
+      throw error;
     }
 
     reader = response.body.getReader();

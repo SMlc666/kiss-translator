@@ -18,7 +18,6 @@ import {
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_DEEPSEEK,
   OPT_TRANS_EPHONEAI,
-  OPT_TRANS_CEREBRAS,
   OPT_TRANS_CLAUDE,
   OPT_TRANS_GEMINI,
   OPT_TRANS_GEMINI_2,
@@ -29,12 +28,13 @@ import {
   OPT_TRANS_MICROSOFT,
   OPT_TRANS_SILICONFLOW,
   OPT_TRANS_OPENAI,
-  OPT_TRANS_OPENCODEGO,
   OPT_TRANS_OPENROUTER,
   OPT_TRANS_QWENMT,
   OPT_TRANS_XIAOMIMIMO,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
+  mapChatGPTLanguageCode,
   OPT_TRANS_ZAI,
 } from "./api";
 
@@ -95,6 +95,32 @@ test("configures the official and free Yandex translators", () => {
   expect(OPT_LANGS_TO_SPEC[OPT_TRANS_YANDEX].get("zh-TW")).toBe("zh");
   expect(OPT_LANGS_TO_SPEC[OPT_TRANS_YANDEX].get("nb")).toBe("no");
   expect(OPT_LANGS_FROM_SPEC[OPT_TRANS_YANDEXFREE].get("auto")).toBe("");
+});
+
+test("configures ChatGPT Translate as a userscript-only, single-text stream service", () => {
+  const api = DEFAULT_API_LIST.find(
+    (item) => item.apiType === OPT_TRANS_CHATGPTTRANSLATE
+  );
+
+  expect(api).toMatchObject({
+    apiSlug: OPT_TRANS_CHATGPTTRANSLATE,
+    apiName: "ChatGPT Translate (Free)",
+    useBatchFetch: false,
+    useStream: true,
+    batchLength: 7500,
+  });
+  expect(API_SPE_TYPES.machine.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(true);
+  expect(API_SPE_TYPES.stream.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(true);
+  expect(API_SPE_TYPES.batch.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(false);
+  expect(API_SPE_TYPES.ai.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(false);
+  expect(API_SPE_TYPES.darkIcon.has(OPT_TRANS_CHATGPTTRANSLATE)).toBe(true);
+  expect(OPT_LANGS_TO_SPEC[OPT_TRANS_CHATGPTTRANSLATE].get("auto")).toBe(
+    "detect"
+  );
+  expect(OPT_LANGS_TO_SPEC[OPT_TRANS_CHATGPTTRANSLATE].get("zh-CN")).toBe(
+    "zh-CN"
+  );
+  expect(mapChatGPTLanguageCode("x-custom")).toBe("x-custom");
 });
 
 test("configures APIMart as a sponsor OpenAI-compatible translator", () => {

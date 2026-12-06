@@ -9,10 +9,12 @@ import { useProviderPackages } from "../../hooks/ProviderPackages";
 import { useSetting } from "../../hooks/Setting";
 import {
   DEFAULT_API_SETTING,
+  DEFAULT_API_LIST,
   OPT_ALL_TRANS_TYPES,
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_LOCALAI,
   OPT_TRANS_SYSTEM_TTS,
+  isTranslationServiceAvailableForClient,
 } from "../../config/api";
 import { createServiceInstance } from "../../providers/instances";
 
@@ -58,8 +60,14 @@ export default function AddServiceMenu({ anchorEl, onClose, onSelect }) {
     {
       label: i18n("plugin_network_apis"),
       entries: OPT_ALL_TRANS_TYPES.filter(
-        (type) => !systemServices.some((entry) => entry.type === type)
-      ).map((type) => ({ type, label: type })),
+        (type) =>
+          !systemServices.some((entry) => entry.type === type) &&
+          isTranslationServiceAvailableForClient(type)
+      ).map((type) => ({
+        type,
+        label:
+          DEFAULT_API_LIST.find((api) => api.apiType === type)?.apiName || type,
+      })),
     },
     { label: i18n("plugin_service_interface"), entries: external },
   ];

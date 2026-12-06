@@ -118,6 +118,55 @@ test("external submenu adds a default snapshot without authorization and disable
   }
 });
 
+test.each([
+  ["web", false],
+  ["userscript", true],
+])(
+  "shows ChatGPT Translate only in the %s Add Service menu",
+  async (client, visible) => {
+    const previousClient = process.env.REACT_APP_CLIENT;
+    process.env.REACT_APP_CLIENT = client;
+    const onSelect = jest.fn();
+    const node = document.createElement("div");
+    document.body.append(node);
+    const root = createRoot(node);
+    function Harness() {
+      const [anchor, setAnchor] = useState(null);
+      return (
+        <div className="kt-m3-root">
+          <button onClick={(event) => setAnchor(event.currentTarget)}>
+            Add
+          </button>
+          <AddServiceMenu
+            anchorEl={anchor}
+            onClose={() => setAnchor(null)}
+            onSelect={onSelect}
+          />
+        </div>
+      );
+    }
+    try {
+      await act(async () => root.render(<Harness />));
+      await act(async () => Simulate.click(node.querySelector("button")));
+      const network = Array.from(
+        node.querySelectorAll('[role="menuitem"]')
+      ).find((item) => item.textContent === "网络接口");
+      await act(async () => Simulate.click(network));
+      const apiMenu = node.querySelector('[aria-label="网络接口"]');
+      const isVisible = Array.from(
+        apiMenu.querySelectorAll('[role="menuitem"]')
+      ).some((item) => item.textContent.includes("ChatGPT Translate (Free)"));
+      expect(isVisible).toBe(visible);
+      expect(onSelect).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => root.unmount());
+      node.remove();
+      if (previousClient === undefined) delete process.env.REACT_APP_CLIENT;
+      else process.env.REACT_APP_CLIENT = previousClient;
+    }
+  }
+);
+
 test("plugin model field accepts a custom ID while ordinary enums retain their selector", async () => {
   const node = document.createElement("div");
   document.body.append(node);

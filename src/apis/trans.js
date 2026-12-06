@@ -11,7 +11,10 @@ import {
   compactMessages,
   requireConversationInput,
 } from "../builtin-plugins/messages";
-import { nativeRequestBuilders as genReqFuncs } from "../builtin-plugins/requests";
+import {
+  nativeRequestBuilders as genReqFuncs,
+  nativeTranslateExecutors,
+} from "../builtin-plugins/requests";
 
 import {
   OPT_TRANS_OPENCODEGO,
@@ -19,6 +22,7 @@ import {
   OPT_TRANS_CLAUDE,
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_LOCALAI,
+  isTranslationServiceAvailableForClient,
   INPUT_PLACE_FROM,
   INPUT_PLACE_TO,
   INPUT_PLACE_TEXT,
@@ -1190,6 +1194,44 @@ export async function* handleNativeTranslate(
     httpTimeout,
     useStream,
   } = apiSetting;
+
+  const customExecutor = nativeTranslateExecutors[apiType];
+  if (customExecutor) {
+    if (!isTranslationServiceAvailableForClient(apiType)) {
+      throw new Error(
+        "ChatGPT Translate is only available in the userscript build."
+      );
+    }
+    if (texts.length !== 1) {
+      throw new Error("ChatGPT Translate only supports one text per request.");
+    }
+    const execute = customExecutor({ fetchData, fetchStream });
+    let translation = "";
+    let detectedLanguageCode = "";
+    for await (const event of execute({
+      text: texts[0],
+      from,
+      to,
+      signal,
+      usePool,
+      fetchInterval,
+      fetchLimit,
+      httpTimeout,
+      diagnostic: { ...diagnostic, serviceId: apiSlug },
+    })) {
+      if (event.detectedLanguageCode)
+        detectedLanguageCode = event.detectedLanguageCode;
+      if (!event.delta) continue;
+      translation += event.delta;
+      if (useStream !== false && apiSetting.streamRenderMode === "realtime") {
+        yield { id: 0, partialText: translation, isComplete: false };
+      }
+    }
+    if (!translation) throw new Error("ChatGPT Translate returned no text.");
+    yield { id: 0, result: [translation, detectedLanguageCode] };
+    return;
+  }
+
   if (useContext && getBuiltinServiceDefinition(apiType)?.supportsContext) {
     const historyKey =
       apiType === OPT_TRANS_LOCALAI

@@ -137,6 +137,19 @@ describe("requestStream in userscript", () => {
     expect(reader.read).toHaveBeenCalledTimes(2);
   });
 
+  test("preserves the HTTP status on an unsuccessful userscript stream", async () => {
+    const iterator = requestStream("https://example.test/stream", {});
+    const first = iterator.next();
+    await waitForRequestDetails();
+
+    requestDetails.onloadstart({ status: 403, statusText: "Forbidden" });
+
+    await expect(first).rejects.toMatchObject({
+      message: "HTTP error! status: 403 Forbidden",
+      status: 403,
+    });
+  });
+
   test("uses onprogress responseText when readable stream is unavailable", async () => {
     const iterator = requestStream("https://example.test/stream", {});
     const first = iterator.next();

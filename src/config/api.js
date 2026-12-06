@@ -18,6 +18,7 @@ import {
   INPUT_PLACE_GLOSSARY,
   INPUT_PLACE_SEGMENTS,
   OPT_TRANS_MICROSOFT,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_ALL_TRANS_TYPES,
 } from "./apiConstants";
 import {
@@ -447,7 +448,10 @@ export const DEFAULT_API_LIST = OPT_ALL_TRANS_TYPES.map((apiType) =>
     ...defaultApi,
     ...NATIVE_PRESET_OVERRIDES[apiType],
     apiSlug: apiType,
-    apiName: apiType,
+    apiName:
+      apiType === OPT_TRANS_CHATGPTTRANSLATE
+        ? "ChatGPT Translate (Free)"
+        : apiType,
     apiType,
     isDisabled: !DEFAULT_ENABLED_API_TYPES.has(apiType),
     sortOrder: DEFAULT_ENABLED_API_TYPES.has(apiType) ? 0 : 999,

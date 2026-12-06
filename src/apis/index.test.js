@@ -107,6 +107,7 @@ import {
   OPT_TRANS_DEEPLX,
   OPT_TRANS_OPENAI,
   OPT_TRANS_QWENMT,
+  OPT_TRANS_CHATGPTTRANSLATE,
   defaultContextSummaryPrompt,
   DEFAULT_SUMMARY_PROMPT,
   resolveEmptyApiPrompts,
@@ -1182,6 +1183,41 @@ describe("apiTranslate DeepL language mappings", () => {
       expect.objectContaining({ from: "ZH", to: "ZH-HANT" })
     );
     expect(result.srCode).toBe("zh-CN");
+  });
+});
+
+describe("apiTranslate ChatGPT Translate language mapping", () => {
+  beforeEach(() => {
+    getHttpCachePolyfill.mockResolvedValue(null);
+    mockGetCacheDigest.mockResolvedValue("a".repeat(64));
+    handleTranslate.mockImplementation(async function* () {
+      yield { id: 0, result: ["translated"] };
+    });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test("passes unknown language codes through to the custom executor", async () => {
+    await apiTranslate({
+      text: "hello",
+      fromLang: "auto",
+      toLang: "x-custom",
+      apiSetting: {
+        ...DEFAULT_API_LIST.find(
+          (api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE
+        ),
+        apiSlug: "chatgpt-test",
+      },
+      useCache: false,
+    });
+
+    expect(handleTranslate).toHaveBeenCalledWith(
+      ["hello"],
+      expect.objectContaining({ from: "detect", to: "x-custom" })
+    );
+    expect(getBatchQueue).not.toHaveBeenCalled();
   });
 });
 

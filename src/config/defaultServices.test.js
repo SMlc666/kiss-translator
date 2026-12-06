@@ -1,12 +1,16 @@
 import { defaultServices } from "./defaultServices";
 import { DEFAULT_API_LIST } from "./api";
 import { supportedApiCapabilities } from "./serviceSelection";
+import { OPT_TRANS_CHATGPTTRANSLATE } from "./apiConstants";
 
 test.each(["chrome", "edge", "firefox"])(
   "%s installs ready-to-configure local services without changing templates",
   (client) => {
     const services = defaultServices(client);
     expect(services).toHaveLength(40);
+    expect(
+      services.some((api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE)
+    ).toBe(false);
     expect(new Set(services.map((api) => api.apiSlug)).size).toBe(40);
     expect(services.filter((api) => !api.isDisabled)).toHaveLength(11);
     const local = services.filter((api) => api.apiType === "LocalAI");
@@ -26,7 +30,7 @@ test.each(["chrome", "edge", "firefox"])(
       isDisabled: false,
       enabledCapabilities: ["speak"],
     });
-    expect(DEFAULT_API_LIST).toHaveLength(35);
+    expect(DEFAULT_API_LIST).toHaveLength(36);
     expect(
       DEFAULT_API_LIST.find((api) => api.apiType === "LocalAI").modelRef
     ).toBe("");
@@ -34,8 +38,16 @@ test.each(["chrome", "edge", "firefox"])(
 );
 
 test.each(["web", "userscript", "safari", "thunderbird"])(
-  "%s retains the original defaults",
+  "%s exposes ChatGPT Translate only in userscript defaults",
   (client) => {
-    expect(defaultServices(client)).toBe(DEFAULT_API_LIST);
+    const services = defaultServices(client);
+    const isUserscript = client === "userscript";
+    expect(
+      services.some((api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE)
+    ).toBe(isUserscript);
+    expect(services).toHaveLength(
+      DEFAULT_API_LIST.length - Number(!isUserscript)
+    );
+    expect(services === DEFAULT_API_LIST).toBe(isUserscript);
   }
 );

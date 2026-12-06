@@ -14,7 +14,11 @@ const {
   DEFAULT_TRANBOX_SETTING,
   DEFAULT_IMAGE_TRANSLATE_SETTING,
 } = require("./setting");
-const { DEFAULT_API_LIST, OPT_TRANS_MICROSOFT } = require("./api");
+const {
+  DEFAULT_API_LIST,
+  OPT_TRANS_MICROSOFT,
+  OPT_TRANS_CHATGPTTRANSLATE,
+} = require("./api");
 const { GLOBAL_KEY } = require("./rules");
 
 describe("translation box defaults", () => {
@@ -53,8 +57,17 @@ describe("translation box defaults", () => {
     expect(DEFAULT_MOUSE_HOVER_SETTING.apiSlug).toBe(GLOBAL_KEY);
   });
 
-  test("includes every current API without legacy deletion markers", () => {
-    expect(DEFAULT_SETTING.transApis).toBe(DEFAULT_API_LIST);
+  test("omits userscript-only services from web defaults", () => {
+    expect(DEFAULT_SETTING.transApis).toEqual(
+      DEFAULT_API_LIST.filter(
+        (api) => api.apiType !== OPT_TRANS_CHATGPTTRANSLATE
+      )
+    );
+    expect(
+      DEFAULT_SETTING.transApis.some(
+        (api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE
+      )
+    ).toBe(false);
     expect(DEFAULT_SETTING).not.toHaveProperty("deletedTransApiSlugs");
   });
 

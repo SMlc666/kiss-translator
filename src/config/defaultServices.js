@@ -2,12 +2,17 @@ import {
   DEFAULT_API_LIST,
   OPT_TRANS_LOCALAI,
   OPT_TRANS_SYSTEM_TTS,
+  isTranslationServiceAvailableForClient,
 } from "./api";
 import { resolveBuiltinCapabilities } from "../builtin-plugins/capabilities";
 
 /** Installed settings keep their own list; these instances are only initial defaults. */
 export function defaultServices(client = process.env.REACT_APP_CLIENT) {
-  if (!["chrome", "edge", "firefox"].includes(client)) return DEFAULT_API_LIST;
+  if (client === "userscript") return DEFAULT_API_LIST;
+  const availableServices = DEFAULT_API_LIST.filter((api) =>
+    isTranslationServiceAvailableForClient(api.apiType, client)
+  );
+  if (!["chrome", "edge", "firefox"].includes(client)) return availableServices;
   const local = DEFAULT_API_LIST.find(
     (api) => api.apiType === OPT_TRANS_LOCALAI
   );
@@ -33,7 +38,7 @@ export function defaultServices(client = process.env.REACT_APP_CLIENT) {
       enabledCapabilities: Object.keys(resolveBuiltinCapabilities(api)),
     };
   });
-  return DEFAULT_API_LIST.flatMap((api) => {
+  return availableServices.flatMap((api) => {
     if (api.apiType === OPT_TRANS_LOCALAI) return instances;
     return api.apiType === OPT_TRANS_SYSTEM_TTS
       ? [

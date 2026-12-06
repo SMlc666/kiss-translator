@@ -1,4 +1,4 @@
-import { OPT_TRANS_BUILTINAI } from "./api";
+import { OPT_TRANS_BUILTINAI, OPT_TRANS_CHATGPTTRANSLATE } from "./api";
 import {
   availableApiForScene,
   enabledApiCapabilities,
@@ -140,6 +140,31 @@ test("built-in AI is classified separately from network adapters", () => {
     "network"
   );
 });
+
+test.each([
+  ["web", false],
+  ["chrome", false],
+  ["edge", false],
+  ["firefox", false],
+  ["userscript", true],
+])(
+  "ChatGPT Translate availability is restricted to %s",
+  (client, available) => {
+    const previous = process.env.REACT_APP_CLIENT;
+    try {
+      process.env.REACT_APP_CLIENT = client;
+      const api = createBuiltinInstance(
+        OPT_TRANS_CHATGPTTRANSLATE,
+        "chatgpt-free",
+        "ChatGPT Translate (Free)"
+      );
+      expect(isApiAvailableFor(api, "translate")).toBe(available);
+    } finally {
+      if (previous === undefined) delete process.env.REACT_APP_CLIENT;
+      else process.env.REACT_APP_CLIENT = previous;
+    }
+  }
+);
 
 test("unimplemented capabilities and absent local models cannot be selected", () => {
   const apis = [

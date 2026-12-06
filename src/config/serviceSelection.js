@@ -2,6 +2,7 @@ import {
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_SYSTEM_TTS,
   OPT_TRANS_LOCALAI,
+  isTranslationServiceAvailableForClient,
 } from "./apiConstants";
 import {
   PROVIDER_CAPABILITIES,
@@ -87,6 +88,7 @@ export const isApiAvailableFor = (
   capability = "translate",
   context = {}
 ) => {
+  if (!isTranslationServiceAvailableForClient(api?.apiType)) return false;
   const projected = projectApiCapabilities(api);
   if (!supportsProviderCapability(projected, capability, context.requirements))
     return false;

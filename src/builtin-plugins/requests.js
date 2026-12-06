@@ -5,6 +5,7 @@ import {
   OPT_TRANS_GOOGLE_CLOUD,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_TRANS_MICROSOFT,
   OPT_TRANS_AZUREAI,
   OPT_TRANS_DEEPL,
@@ -50,6 +51,7 @@ import { genCloudflareAI } from "./cloudflare";
 import { genOllama } from "./ollama";
 import { genOpenRouter, genOrcaRouter, genRequesty } from "./routers";
 import { buildSystemRoleMessages, compactMessages } from "./messages";
+import { createChatGPTTranslateExecutor } from "./chatgpt-translate";
 
 // 原生协议适配：保持旧参数、字段和厂家差异，不加载用户脚本解释器。
 const genCustom = ({ texts, fromLang, toLang, url, key, useBatchFetch }) => {
@@ -131,3 +133,8 @@ const genReqFuncs = {
 };
 
 export { genReqFuncs as nativeRequestBuilders };
+
+// ChatGPT Translate uses a prepare/finalize/stream handshake rather than one request builder.
+export const nativeTranslateExecutors = {
+  [OPT_TRANS_CHATGPTTRANSLATE]: createChatGPTTranslateExecutor,
+};

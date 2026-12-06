@@ -2242,3 +2242,83 @@ describe("gemini thinking effort clamp (#1048)", () => {
     expect(body.generationConfig.thinkingConfig.thinkingLevel).toBe("minimal");
   });
 });
+
+describe("ChatGPT Translate userscript executor", () => {
+  const originalClient = process.env.REACT_APP_CLIENT;
+
+  afterEach(() => {
+    if (originalClient === undefined) delete process.env.REACT_APP_CLIENT;
+    else process.env.REACT_APP_CLIENT = originalClient;
+    jest.clearAllMocks();
+  });
+
+  test("emits merged cumulative deltas and the completed translation", async () => {
+    process.env.REACT_APP_CLIENT = "userscript";
+    fetchData
+      .mockResolvedValueOnce({
+        prepare_token: "prepare-test",
+        proofofwork: { seed: "seed-test", difficulty: "f" },
+      })
+      .mockResolvedValueOnce({ token: "chat-test" });
+    fetchStream.mockReturnValueOnce(
+      (async function* () {
+        yield JSON.stringify({ delta: "你" });
+        yield JSON.stringify({ delta: "好" });
+        yield JSON.stringify({ detectedLanguageCode: "en" });
+      })()
+    );
+
+    const result = await collectAsyncGenerator(
+      handleTranslate(["hello"], {
+        from: "detect",
+        to: "zh-CN",
+        fromLang: "auto",
+        toLang: "zh-CN",
+        langMap: () => "",
+        glossary: "",
+        apiSetting: {
+          ...getApiSetting("ChatGPTTranslate"),
+          apiType: "ChatGPTTranslate",
+          apiSlug: "chatgpt-free",
+          useStream: true,
+          useBatchFetch: false,
+          streamRenderMode: "realtime",
+        },
+        usePool: false,
+      })
+    );
+
+    expect(fetchData).toHaveBeenCalledTimes(2);
+    expect(fetchStream).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([
+      { id: 0, partialText: "你", isComplete: false },
+      { id: 0, partialText: "你好", isComplete: false },
+      { id: 0, result: ["你好", "en"] },
+    ]);
+  });
+
+  test("fails clearly without sending requests in web and extension clients", async () => {
+    process.env.REACT_APP_CLIENT = "web";
+
+    await expect(
+      collectAsyncGenerator(
+        handleTranslate(["hello"], {
+          from: "detect",
+          to: "zh-CN",
+          fromLang: "auto",
+          toLang: "zh-CN",
+          langMap: () => "",
+          glossary: "",
+          apiSetting: {
+            ...getApiSetting("ChatGPTTranslate"),
+            apiType: "ChatGPTTranslate",
+            apiSlug: "chatgpt-free",
+          },
+          usePool: false,
+        })
+      )
+    ).rejects.toThrow(/userscript build/);
+    expect(fetchData).not.toHaveBeenCalled();
+    expect(fetchStream).not.toHaveBeenCalled();
+  });
+});

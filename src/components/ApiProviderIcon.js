@@ -35,6 +35,7 @@ import {
   OPT_TRANS_XIAOMIMIMO,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_TRANS_ZAI,
 } from "../config";
 import { browser, isOptions } from "../libs/browser";
@@ -63,6 +64,7 @@ const API_ICON_FILES = {
   [OPT_TRANS_VOLCENGINE]: "Volcengine.svg",
   [OPT_TRANS_YANDEX]: "Yandex.svg",
   [OPT_TRANS_YANDEXFREE]: "Yandex.svg",
+  [OPT_TRANS_CHATGPTTRANSLATE]: "OpenAI.svg",
   [OPT_TRANS_EPHONEAI]: "ePhoneAI.png",
   [OPT_TRANS_APIMART]: "APIMart.svg",
   [OPT_TRANS_OPENAI]: "OpenAI.svg",

@@ -26,6 +26,7 @@ import {
   OPT_TRANS_VOLCENGINE,
   OPT_TRANS_YANDEX,
   OPT_TRANS_YANDEXFREE,
+  OPT_TRANS_CHATGPTTRANSLATE,
   OPT_TRANS_OPENAI,
   OPT_TRANS_GEMINI,
   OPT_TRANS_GEMINI_2,
@@ -94,6 +95,11 @@ export const NATIVE_PRESET_OVERRIDES = {
     useBatchFetch: true,
   },
   [OPT_TRANS_YANDEXFREE]: {},
+  [OPT_TRANS_CHATGPTTRANSLATE]: {
+    useBatchFetch: false,
+    useStream: true,
+    batchLength: 7500,
+  },
   [OPT_TRANS_MICROSOFT]: {
     useBatchFetch: true,
   },
