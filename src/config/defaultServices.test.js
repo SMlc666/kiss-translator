@@ -51,3 +51,39 @@ test.each(["web", "userscript", "safari", "thunderbird"])(
     expect(services === DEFAULT_API_LIST).toBe(isUserscript);
   }
 );
+
+test("web defaults include ChatGPT Translate when the GM bridge is present", () => {
+  const previousBridge = window.KISS_GM;
+  window.KISS_GM = {};
+  try {
+    const services = defaultServices("web");
+    expect(
+      services.some((api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE)
+    ).toBe(true);
+  } finally {
+    if (previousBridge === undefined) delete window.KISS_GM;
+    else window.KISS_GM = previousBridge;
+  }
+});
+
+test("web defaults detect userscript context before the GM adapter attaches", () => {
+  const previousBridge = window.KISS_GM;
+  const previousAppInfo = window.APP_INFO;
+  delete window.KISS_GM;
+  window.APP_INFO = {
+    name: "KISS Translator",
+    version: "2.2.7",
+    eventName: "kiss-options-ping",
+  };
+  try {
+    const services = defaultServices("web");
+    expect(
+      services.some((api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE)
+    ).toBe(true);
+  } finally {
+    if (previousBridge === undefined) delete window.KISS_GM;
+    else window.KISS_GM = previousBridge;
+    if (previousAppInfo === undefined) delete window.APP_INFO;
+    else window.APP_INFO = previousAppInfo;
+  }
+});

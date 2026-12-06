@@ -119,13 +119,38 @@ test("external submenu adds a default snapshot without authorization and disable
 });
 
 test.each([
-  ["web", false],
-  ["userscript", true],
+  {
+    contextName: "web with GM bridge",
+    client: "web",
+    hasGmBridge: true,
+    visible: true,
+  },
+  {
+    contextName: "web without GM bridge",
+    client: "web",
+    hasGmBridge: false,
+    visible: false,
+  },
+  {
+    contextName: "userscript",
+    client: "userscript",
+    hasGmBridge: false,
+    visible: true,
+  },
+  {
+    contextName: "extension",
+    client: "chrome",
+    hasGmBridge: false,
+    visible: false,
+  },
 ])(
-  "shows ChatGPT Translate only in the %s Add Service menu",
-  async (client, visible) => {
+  "shows ChatGPT Translate as expected for $contextName in the Add Service menu",
+  async ({ client, hasGmBridge, visible }) => {
     const previousClient = process.env.REACT_APP_CLIENT;
+    const previousBridge = window.KISS_GM;
     process.env.REACT_APP_CLIENT = client;
+    if (hasGmBridge) window.KISS_GM = {};
+    else delete window.KISS_GM;
     const onSelect = jest.fn();
     const node = document.createElement("div");
     document.body.append(node);
@@ -163,6 +188,8 @@ test.each([
       node.remove();
       if (previousClient === undefined) delete process.env.REACT_APP_CLIENT;
       else process.env.REACT_APP_CLIENT = previousClient;
+      if (previousBridge === undefined) delete window.KISS_GM;
+      else window.KISS_GM = previousBridge;
     }
   }
 );

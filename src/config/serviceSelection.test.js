@@ -142,14 +142,33 @@ test("built-in AI is classified separately from network adapters", () => {
 });
 
 test.each([
-  ["web", false],
-  ["chrome", false],
-  ["edge", false],
-  ["firefox", false],
-  ["userscript", true],
+  {
+    contextName: "web with GM bridge",
+    client: "web",
+    hasGmBridge: true,
+    available: true,
+  },
+  {
+    contextName: "web without GM bridge",
+    client: "web",
+    hasGmBridge: false,
+    available: false,
+  },
+  {
+    contextName: "userscript",
+    client: "userscript",
+    hasGmBridge: false,
+    available: true,
+  },
+  {
+    contextName: "extension",
+    client: "chrome",
+    hasGmBridge: false,
+    available: false,
+  },
 ])(
-  "ChatGPT Translate availability is restricted to %s",
-  (client, available) => {
+  "ChatGPT Translate availability for $contextName",
+  ({ client, hasGmBridge, available }) => {
     const previous = process.env.REACT_APP_CLIENT;
     try {
       process.env.REACT_APP_CLIENT = client;
@@ -158,7 +177,9 @@ test.each([
         "chatgpt-free",
         "ChatGPT Translate (Free)"
       );
-      expect(isApiAvailableFor(api, "translate")).toBe(available);
+      expect(isApiAvailableFor(api, "translate", { hasGmBridge })).toBe(
+        available
+      );
     } finally {
       if (previous === undefined) delete process.env.REACT_APP_CLIENT;
       else process.env.REACT_APP_CLIENT = previous;

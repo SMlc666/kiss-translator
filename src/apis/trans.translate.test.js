@@ -2297,28 +2297,38 @@ describe("ChatGPT Translate userscript executor", () => {
     ]);
   });
 
-  test("fails clearly without sending requests in web and extension clients", async () => {
+  test("remains userscript-only when a web options page has the GM bridge", async () => {
+    const previousClient = process.env.REACT_APP_CLIENT;
+    const previousBridge = window.KISS_GM;
     process.env.REACT_APP_CLIENT = "web";
+    window.KISS_GM = {};
 
-    await expect(
-      collectAsyncGenerator(
-        handleTranslate(["hello"], {
-          from: "detect",
-          to: "zh-CN",
-          fromLang: "auto",
-          toLang: "zh-CN",
-          langMap: () => "",
-          glossary: "",
-          apiSetting: {
-            ...getApiSetting("ChatGPTTranslate"),
-            apiType: "ChatGPTTranslate",
-            apiSlug: "chatgpt-free",
-          },
-          usePool: false,
-        })
-      )
-    ).rejects.toThrow(/userscript build/);
-    expect(fetchData).not.toHaveBeenCalled();
-    expect(fetchStream).not.toHaveBeenCalled();
+    try {
+      await expect(
+        collectAsyncGenerator(
+          handleTranslate(["hello"], {
+            from: "detect",
+            to: "zh-CN",
+            fromLang: "auto",
+            toLang: "zh-CN",
+            langMap: () => "",
+            glossary: "",
+            apiSetting: {
+              ...getApiSetting("ChatGPTTranslate"),
+              apiType: "ChatGPTTranslate",
+              apiSlug: "chatgpt-free",
+            },
+            usePool: false,
+          })
+        )
+      ).rejects.toThrow(/userscript build/);
+      expect(fetchData).not.toHaveBeenCalled();
+      expect(fetchStream).not.toHaveBeenCalled();
+    } finally {
+      if (previousClient === undefined) delete process.env.REACT_APP_CLIENT;
+      else process.env.REACT_APP_CLIENT = previousClient;
+      if (previousBridge === undefined) delete window.KISS_GM;
+      else window.KISS_GM = previousBridge;
+    }
   });
 });

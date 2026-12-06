@@ -71,10 +71,23 @@ export const OPT_TRANS_VOLCENGINE = "Volcengine"; // 火山翻译 API
 export const OPT_TRANS_YANDEX = "Yandex"; // Yandex Cloud Translate API
 export const OPT_TRANS_YANDEXFREE = "YandexFree"; // Yandex 免费网页翻译接口
 export const OPT_TRANS_CHATGPTTRANSLATE = "ChatGPTTranslate"; // ChatGPT Translate 免费网页翻译接口（仅油猴脚本）
+// 设置页先加载配置模块，再异步创建 KISS_GM；userscript 注入的 APP_INFO 可识别这段启动窗口。
+export const getTranslationServiceRuntimeContext = () => {
+  if (typeof window === "undefined") return { hasGmBridge: false };
+  return {
+    hasGmBridge:
+      Boolean(window.KISS_GM) ||
+      window.APP_INFO?.name === process.env.REACT_APP_NAME,
+  };
+};
 export const isTranslationServiceAvailableForClient = (
   apiType,
-  client = process.env.REACT_APP_CLIENT
-) => apiType !== OPT_TRANS_CHATGPTTRANSLATE || client === "userscript";
+  client = process.env.REACT_APP_CLIENT,
+  runtimeContext = {}
+) =>
+  apiType !== OPT_TRANS_CHATGPTTRANSLATE ||
+  client === "userscript" ||
+  runtimeContext.hasGmBridge === true;
 export const OPT_TRANS_OPENAI = "OpenAI"; // OpenAI 官方大模型 API 翻译
 export const OPT_TRANS_GEMINI = "Gemini"; // 谷歌 Gemini API 翻译 (原版接口形式)
 export const OPT_TRANS_GEMINI_2 = "Gemini2"; // 谷歌 Gemini API 翻译 (OpenAI 兼容接口形式)

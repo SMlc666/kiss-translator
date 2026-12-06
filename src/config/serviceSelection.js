@@ -2,6 +2,7 @@ import {
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_SYSTEM_TTS,
   OPT_TRANS_LOCALAI,
+  getTranslationServiceRuntimeContext,
   isTranslationServiceAvailableForClient,
 } from "./apiConstants";
 import {
@@ -88,7 +89,18 @@ export const isApiAvailableFor = (
   capability = "translate",
   context = {}
 ) => {
-  if (!isTranslationServiceAvailableForClient(api?.apiType)) return false;
+  const runtimeContext = {
+    ...getTranslationServiceRuntimeContext(),
+    ...context,
+  };
+  if (
+    !isTranslationServiceAvailableForClient(
+      api?.apiType,
+      process.env.REACT_APP_CLIENT,
+      runtimeContext
+    )
+  )
+    return false;
   const projected = projectApiCapabilities(api);
   if (!supportsProviderCapability(projected, capability, context.requirements))
     return false;

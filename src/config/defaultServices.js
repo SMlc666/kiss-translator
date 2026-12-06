@@ -2,15 +2,19 @@ import {
   DEFAULT_API_LIST,
   OPT_TRANS_LOCALAI,
   OPT_TRANS_SYSTEM_TTS,
+  getTranslationServiceRuntimeContext,
   isTranslationServiceAvailableForClient,
 } from "./api";
 import { resolveBuiltinCapabilities } from "../builtin-plugins/capabilities";
 
 /** Installed settings keep their own list; these instances are only initial defaults. */
-export function defaultServices(client = process.env.REACT_APP_CLIENT) {
+export function defaultServices(
+  client = process.env.REACT_APP_CLIENT,
+  runtimeContext = getTranslationServiceRuntimeContext()
+) {
   if (client === "userscript") return DEFAULT_API_LIST;
   const availableServices = DEFAULT_API_LIST.filter((api) =>
-    isTranslationServiceAvailableForClient(api.apiType, client)
+    isTranslationServiceAvailableForClient(api.apiType, client, runtimeContext)
   );
   if (!["chrome", "edge", "firefox"].includes(client)) return availableServices;
   const local = DEFAULT_API_LIST.find(

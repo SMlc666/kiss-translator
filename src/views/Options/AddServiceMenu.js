@@ -14,6 +14,7 @@ import {
   OPT_TRANS_BUILTINAI,
   OPT_TRANS_LOCALAI,
   OPT_TRANS_SYSTEM_TTS,
+  getTranslationServiceRuntimeContext,
   isTranslationServiceAvailableForClient,
 } from "../../config/api";
 import { createServiceInstance } from "../../providers/instances";
@@ -62,7 +63,11 @@ export default function AddServiceMenu({ anchorEl, onClose, onSelect }) {
       entries: OPT_ALL_TRANS_TYPES.filter(
         (type) =>
           !systemServices.some((entry) => entry.type === type) &&
-          isTranslationServiceAvailableForClient(type)
+          isTranslationServiceAvailableForClient(
+            type,
+            process.env.REACT_APP_CLIENT,
+            getTranslationServiceRuntimeContext()
+          )
       ).map((type) => ({
         type,
         label:
