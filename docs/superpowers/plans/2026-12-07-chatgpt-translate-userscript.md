@@ -58,6 +58,6 @@
 - Modify via tooling: `package.json`, `.env`, and version-bearing public manifests.
 
 - [x] **Step 1: Run `npx --yes pnpm@9.14.4 version:patch`** and confirm the version advances from `2.2.7` to `2.2.8` through repository tooling.
-- [ ] **Step 2: Run `npx --yes pnpm@9.14.4 build:web`** and verify it completes with the new version; keep generated `build/` output uncommitted.
-- [ ] **Step 3: Run `npx --yes pnpm@9.14.4 check:pr` if the environment permits** and record the actual result.
-- [ ] **Step 4: Commit the verified version files** locally; do not push.
+- [x] **Step 2: Run `npx --yes pnpm@9.14.4 build:web`** and verify it completes with the new version; keep generated `build/` output uncommitted.
+- [x] **Step 3: Run `npx --yes pnpm@9.14.4 check:pr` if the environment permits** and record the actual result.
+- [x] **Step 4: Commit the verified version files** locally; do not push.
