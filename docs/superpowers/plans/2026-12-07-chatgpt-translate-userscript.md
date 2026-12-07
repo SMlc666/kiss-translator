@@ -4,7 +4,7 @@
 
 **Goal:** Make ChatGPT Translate discoverable in an options page running with the userscript GM bridge, while keeping execution limited to userscript builds and bumping the delivered version.
 
-**Architecture:** Keep `isTranslationServiceAvailableForClient` as an explicit-context policy function. Add one runtime context reader for `window.KISS_GM` and the matching `window.APP_INFO` marker that is available before the options startup attaches the bridge, then pass that context to service selection, defaults, and the Add Service menu. Translation execution keeps its compile-time userscript-only check.
+**Architecture:** Keep `isTranslationServiceAvailableForClient` as an explicit-context policy function. Add one runtime context reader for `window.KISS_GM` and the matching `window.APP_INFO` marker, then pass that context to service selection, defaults, and the Add Service menu. Resolve `DEFAULT_SETTING.transApis` lazily so new-install defaults observe a marker injected after the settings module loads. Translation execution keeps its compile-time userscript-only check.
 
 **Tech Stack:** React, JavaScript, Jest, CRA build scripts, pnpm version tooling.
 
@@ -61,3 +61,17 @@
 - [x] **Step 2: Run `npx --yes pnpm@9.14.4 build:web`** and verify it completes with the new version; keep generated `build/` output uncommitted.
 - [x] **Step 3: Run `npx --yes pnpm@9.14.4 check:pr` if the environment permits** and record the actual result.
 - [x] **Step 4: Commit the verified version files** locally; do not push.
+
+### Task 3: Honor bridge markers that arrive after module loading
+
+**Review finding:** The hosted Web options bundle evaluates `setting.js` before the userscript injects `APP_INFO`. A static `DEFAULT_SETTING.transApis` array therefore stayed filtered even though later menu and service-selection calls saw the bridge.
+
+**Files:**
+- Modify: `src/config/setting.js`
+- Test: `src/config/setting.test.js`
+
+- [x] **Step 1: Add a regression test** that loads the settings module first, adds the userscript marker, then normalizes a new-install setting; confirm the static default fails this case.
+- [x] **Step 2: Make `transApis` a lazy default getter** so storage normalization reads the current runtime context while persisted service lists remain unchanged.
+- [x] **Step 3: Run focused suites** — five suites, 136 tests passed.
+- [x] **Step 4: Rebuild `build:web` and rerun `check:pr`** — both exited 0; generated artifacts remain uncommitted.
+- [x] **Step 5: Commit this verified review fix locally; do not push.**

@@ -71,6 +71,37 @@ describe("translation box defaults", () => {
     expect(DEFAULT_SETTING).not.toHaveProperty("deletedTransApiSlugs");
   });
 
+  test("new web settings resolve defaults after the userscript marker arrives", () => {
+    const previousClient = process.env.REACT_APP_CLIENT;
+    const previousAppName = process.env.REACT_APP_NAME;
+    const previousAppInfo = window.APP_INFO;
+    const previousBridge = window.KISS_GM;
+    process.env.REACT_APP_CLIENT = "web";
+    process.env.REACT_APP_NAME = "KISS Translator";
+    delete window.KISS_GM;
+
+    try {
+      // 设置模块先于宿主设置页中的 userscript 注入加载，需覆盖晚到的标记。
+      window.APP_INFO = { name: "KISS Translator" };
+      const { normalizeStoredSetting } = require("../libs/storage");
+      const setting = normalizeStoredSetting(null);
+      expect(
+        setting.transApis.some(
+          (api) => api.apiType === OPT_TRANS_CHATGPTTRANSLATE
+        )
+      ).toBe(true);
+    } finally {
+      if (previousClient === undefined) delete process.env.REACT_APP_CLIENT;
+      else process.env.REACT_APP_CLIENT = previousClient;
+      if (previousAppName === undefined) delete process.env.REACT_APP_NAME;
+      else process.env.REACT_APP_NAME = previousAppName;
+      if (previousAppInfo === undefined) delete window.APP_INFO;
+      else window.APP_INFO = previousAppInfo;
+      if (previousBridge === undefined) delete window.KISS_GM;
+      else window.KISS_GM = previousBridge;
+    }
+  });
+
   test("configures default image translation setting properly", () => {
     expect(DEFAULT_SETTING.imageTranslateSetting).toBe(
       DEFAULT_IMAGE_TRANSLATE_SETTING
